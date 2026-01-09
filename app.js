@@ -14,14 +14,27 @@
 
 const express = require("express");
 const path = require("path");
-const { items } = require("./products");
 const cors = require("cors");
+const { items } = require("./products");
 const app = express();
 app.use(cors());
+const connectDB = require("./mongo");
+
 const port = 3000;
+
+async function startServer() {
+  const db = await connectDB();
+
+  app.get("/test", async (req, res) => {
+    const collection = db.collection("testCollection");
+    const doc = await collection.findOne({});
+    res.json(doc);
+  });
+}
 
 app.get("/", (req, res) => {
   res.send("Hello World!");
+  startServer();
 });
 
 app.get("/getfile", (req, res) => {
@@ -48,30 +61,3 @@ app.get("/products/:id", (req, res) => {
 app.listen(port, () => {
   console.log(`Server is running on http://localhost:${port}`);
 });
-
-const { MongoClient } = require("mongodb");
-
-const uri =
-  "mongodb+srv://DhananjayR:mongopassword@cluster1.jm6m2l8.mongodb.net/?appName=Cluster1";
-
-async function run() {
-  const client = new MongoClient(uri);
-
-  try {
-    await client.connect();
-    console.log("Connected to MongoDB Atlas");
-
-    const database = client.db("myFirstDatabase");
-    const collection = database.collection("testCollection");
-
-    // Example: find one document
-    const doc = await collection.findOne({});
-    console.log(doc);
-  } catch (e) {
-    console.error(e);
-  } finally {
-    await client.close();
-  }
-}
-
-run();
